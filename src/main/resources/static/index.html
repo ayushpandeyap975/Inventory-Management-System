@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+        }
+
+        .update-btn {
+            background-color: #007bff;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            margin-left: 10px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f9f9f9;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-info {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Inventory Item CRUD App</h2>
+
+    <h3>Add / Update Item</h3>
+
+    <input id="id" placeholder="Item ID (for update only)">
+    <input id="itemName" placeholder="Item Name">
+    <input id="quantity" type="number" placeholder="Quantity">
+
+    <button class="add-btn" onclick="addItem()">Add Item</button>
+    <button class="update-btn" onclick="updateItem()">Update Item</button>
+
+    <h3>Item List</h3>
+    <ul id="itemList"></ul>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8082/items";
+
+    function loadItems() {
+        fetch(BASE_URL)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("itemList");
+                list.innerHTML = "";
+                data.forEach(item => {
+                    list.innerHTML += `
+                    <li>
+                        <span class="item-info">
+                            <b>${item.itemName}</b> | Qty: ${item.quantity} | ID: ${item.id}
+                        </span>
+                        <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                    </li>
+                `;
+                });
+            });
+    }
+
+    function addItem() {
+        const itemName = document.getElementById("itemName").value;
+        const quantity = document.getElementById("quantity").value;
+
+        fetch(BASE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ itemName, quantity })
+        }).then(() => loadItems());
+    }
+
+    function updateItem() {
+        const id = document.getElementById("id").value;
+        const itemName = document.getElementById("itemName").value;
+        const quantity = document.getElementById("quantity").value;
+
+        fetch(`${BASE_URL}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ itemName, quantity })
+        }).then(() => loadItems());
+    }
+
+    function deleteItem(id) {
+        fetch(`${BASE_URL}/${id}`, { method: "DELETE" })
+            .then(() => loadItems());
+    }
+
+    loadItems();
+</script>
+
+</body>
+</html>

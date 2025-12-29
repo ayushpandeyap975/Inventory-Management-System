@@ -1,0 +1,26 @@
+### 1️⃣ CREATE ITEM (POST)
+POST http://localhost:8082/items
+Content-Type: application/json
+
+{
+  "itemName": "Laptop",
+  "quantity": 10
+}
+
+### 2️⃣ READ ALL ITEMS (GET)
+GET http://localhost:8082/items
+
+### 3️⃣ UPDATE ITEM (PUT)
+PUT http://localhost:8082/items/1
+Content-Type: application/json
+
+{
+  "itemName": "Laptop",
+  "quantity": 15
+}
+
+### 4️⃣ DELETE ITEM (DELETE)
+DELETE http://localhost:8082/items/1
+
+### 5️⃣ READ AGAIN (VERIFY DELETE)
+GET http://localhost:8082/items
